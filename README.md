@@ -16,7 +16,7 @@
 | 디스크 | 사진 원본과 백업 공간 외에 썸네일·변환 영상 여유분(Immich 기준 평균 10–20%)과 DB 공간 필요. DB는 로컬 SSD 권장 |
 | 소프트웨어·포트 | Docker 및 Compose 플러그인(`docker compose`), 이미지 다운로드용 인터넷, 비어 있는 로컬 포트 2283·2284 |
 
-[ZIP 다운로드](https://github.com/illly/familybook-install/archive/refs/heads/main.zip) 또는 `git clone https://github.com/illly/familybook-install.git`. ZIP은 압축을 풀고 `compose.yaml`이 있는 폴더에서 아래 명령을 실행합니다. 사진이 쌓일 만큼 여유 공간이 있는 디스크를 고르세요. [Immich 요구 사양](https://docs.immich.app/install/requirements)도 확인하세요.
+[ZIP 다운로드](https://github.com/illly/familybook-server/archive/refs/heads/main.zip) 또는 `git clone https://github.com/illly/familybook-server.git`. ZIP은 압축을 풀고 `compose.yaml`이 있는 폴더에서 아래 명령을 실행합니다. 사진이 쌓일 만큼 여유 공간이 있는 디스크를 고르세요. [Immich 요구 사양](https://docs.immich.app/install/requirements)도 확인하세요.
 
 ## 2. 설치 실행
 
