@@ -4,7 +4,7 @@
 
 내 PC나 NAS에 가족 사진 서비스를 설치합니다. 이미 빌드된 Docker 이미지를 사용하므로 서버 소스를 받거나 빌드할 필요가 없습니다. **기존 Immich에는 Familybook만 연결**합니다. 자동으로 찾지 못하면 기존 Immich가 있는지 먼저 묻습니다.
 
-**처음이라면:** Docker 켜기 → [설치 ZIP 받기](https://github.com/illly/familybook-server/archive/refs/heads/main.zip) → 압축 풀기 → 설치 실행 → 브라우저에서 첫 설정. Git은 필요 없습니다.
+**처음이라면:** [설치 ZIP 받기](https://github.com/illly/familybook-server/archive/refs/heads/main.zip) → 압축 풀기 → 아래의 설치 실행 → 브라우저에서 첫 설정. Git은 필요 없습니다.
 
 ## 1. 설치 파일 받기
 
@@ -22,7 +22,9 @@
 
 ## 2. 설치 실행
 
-**Windows:** [WSL 2](https://learn.microsoft.com/windows/wsl/install)를 준비하고 [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)을 설치합니다. Docker Desktop에서 **Use the WSL 2 based engine**을 켜고 **Linux containers** 모드로 실행합니다. ZIP을 푼 폴더에서 **`install.cmd`를 더블클릭**합니다. PowerShell에서 직접 실행하려면:
+**Windows:** ZIP을 푼 폴더에서 **`install.cmd`를 더블클릭**합니다. [WSL 2](https://learn.microsoft.com/windows/wsl/install)나 [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)이 빠졌으면 설치할지 묻습니다. 설치하려면 `y`를 누르고, 관리자 승인이나 재부팅이 나오면 화면 안내를 따르세요. Docker Desktop을 처음 열 때는 초기 설정을 마치고 **Use the WSL 2 based engine**과 **Linux containers**를 사용합니다. Docker가 켜진 후 `install.cmd`를 한 번 더 실행하세요. `winget`을 사용할 수 없는 PC에서는 위의 Docker 링크에서 직접 설치합니다.
+
+이미 WSL 2와 Docker가 준비됐다면 PowerShell에서 직접 실행할 수도 있습니다.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
