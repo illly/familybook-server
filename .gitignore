@@ -1,0 +1,6 @@
+/.env
+/familybook-ai.env
+/.familybook-ai.*
+/library/
+/config-live/
+/state/

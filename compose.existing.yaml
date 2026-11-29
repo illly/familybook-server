@@ -1,0 +1,10 @@
+services:
+  familybook:
+    networks:
+      - default
+      - existing-immich
+
+networks:
+  existing-immich:
+    external: true
+    name: ${EXISTING_IMMICH_NETWORK:?Install with an existing Immich network first}

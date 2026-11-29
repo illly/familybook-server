@@ -1,0 +1,26 @@
+services:
+  familybook:
+    image: ${FAMILYBOOK_IMAGE:-ghcr.io/illly/familybook-install-server@sha256:ec45a7f99657f8201b47bb36f7ff0692614e814917beaf2c4a02efd7e7850d24}
+    ports:
+      - "${FAMILYBOOK_BIND:-127.0.0.1}:2284:2284"
+    environment:
+      IMMICH_URL: ${IMMICH_URL:-http://immich-server:2283}
+      FAMILYBOOK_CONFIG: /app/config-live/config.toml
+      TZ: ${TZ:-Asia/Seoul}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      FAMILYBOOK_TRUST_PROXY: ${FAMILYBOOK_TRUST_PROXY:-}
+    env_file:
+      - path: ./familybook-ai.env
+        required: false
+    volumes:
+      - ./config-live:/app/config-live
+      - ./state:/app/state
+    extra_hosts:
+      - "familybook-host:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:2284/api/ping', timeout=5)"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
