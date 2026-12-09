@@ -35,22 +35,27 @@ try {
         }
         throw "$hint Your .env and data were kept."
     }
-    function Wait-ForFamilybook {
+    function Wait-ForFamilybook([string]$Service = 'familybook') {
         $probe = @'
-import time, urllib.request
-for _ in range(30):
+import json, os, sys, time, urllib.request
+immich = sys.argv[1] == "immich"
+name = "Immich" if immich else "Familybook"
+url = os.environ["IMMICH_URL"].rstrip("/") + "/api/server/ping" if immich else "http://127.0.0.1:2284/api/ping"
+deadline = time.monotonic() + (180 if immich else 60)
+while time.monotonic() < deadline:
     try:
-        with urllib.request.urlopen("http://127.0.0.1:2284/api/ping", timeout=2) as response:
-            if response.status == 200:
+        with urllib.request.urlopen(url, timeout=2) as response:
+            if response.status == 200 and (not immich or json.load(response).get("res") == "pong"):
                 raise SystemExit(0)
-    except OSError:
-        time.sleep(2)
-raise SystemExit("Familybook did not answer in time.")
+    except (OSError, ValueError):
+        pass
+    time.sleep(2)
+raise SystemExit(f"{name} did not answer in time.")
 '@
         # Read from standard input so Windows PowerShell does not strip Python's quotes.
-        Write-Host 'Waiting for Familybook to answer…'
-        $probe | docker @compose exec -T familybook python -
-        if ($LASTEXITCODE -ne 0) { throw 'Familybook has not answered yet. Use manage.ps1 status and manage.ps1 logs. Do not share logs containing tokens.' }
+        Write-Host "Waiting for $Service to answer..."
+        $probe | docker @compose exec -T familybook python - $Service
+        if ($LASTEXITCODE -ne 0) { throw 'The server has not answered yet. Use manage.ps1 status and manage.ps1 logs. For a new Immich, also check docker compose logs immich-server. Do not share logs containing tokens.' }
     }
     switch ($Command) {
         'status' { docker @compose ps }
@@ -70,6 +75,8 @@ raise SystemExit("Familybook did not answer in time.")
             if (Select-String -LiteralPath '.env' -Pattern '^FAMILYBOOK_INSTALL_MODE=' -Quiet) {
                 'import json, os, urllib.request; r = urllib.request.urlopen(os.environ["IMMICH_URL"].rstrip("/") + "/api/server/ping", timeout=5); assert json.load(r).get("res") == "pong"' | docker @compose exec -T familybook python -
                 if ($LASTEXITCODE -ne 0) { throw 'Familybook cannot reach the existing Immich. Check IMMICH_URL and whether it accepts connections from Docker.' }
+            } else {
+                Wait-ForFamilybook immich
             }
             Wait-ForFamilybook
             Write-Host 'Familybook: http://localhost:2284. Setup link: .\manage.ps1 setup'

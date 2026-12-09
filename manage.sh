@@ -38,18 +38,23 @@ run_compose() {
     return 1
 }
 wait_for_familybook() {
-    probe='import time, urllib.request
-for _ in range(30):
+    probe='import json, os, sys, time, urllib.request
+immich = len(sys.argv) > 1 and sys.argv[1] == "immich"
+name = "Immich" if immich else "Familybook"
+url = os.environ["IMMICH_URL"].rstrip("/") + "/api/server/ping" if immich else "http://127.0.0.1:2284/api/ping"
+deadline = time.monotonic() + (180 if immich else 60)
+while time.monotonic() < deadline:
     try:
-        with urllib.request.urlopen("http://127.0.0.1:2284/api/ping", timeout=2) as response:
-            if response.status == 200:
+        with urllib.request.urlopen(url, timeout=2) as response:
+            if response.status == 200 and (not immich or json.load(response).get("res") == "pong"):
                 raise SystemExit(0)
-    except OSError:
-        time.sleep(2)
-raise SystemExit("Familybook did not answer in time. Check the manage.sh logs command.")'
-    echo "Waiting for Familybook to answer…"
-    compose exec -T familybook python -c "$probe" || {
-        echo "Familybook has not answered yet. Run sh manage.sh status and sh manage.sh logs. Do not share logs containing tokens." >&2
+    except (OSError, ValueError):
+        pass
+    time.sleep(2)
+raise SystemExit(f"{name} did not answer in time.")'
+    echo "Waiting for ${1:-Familybook} to answer…"
+    compose exec -T familybook python -c "$probe" "$@" || {
+        echo "Run sh manage.sh status and sh manage.sh logs. For a new Immich, also check docker compose logs immich-server. Do not share logs containing tokens." >&2
         return 1
     }
 }
@@ -67,6 +72,8 @@ case "${1:-}" in
         if grep -q '^FAMILYBOOK_INSTALL_MODE=' .env; then
             compose exec -T familybook python -c 'import json, os, urllib.request; r = urllib.request.urlopen(os.environ["IMMICH_URL"].rstrip("/") + "/api/server/ping", timeout=5); assert json.load(r).get("res") == "pong"' ||
                 { echo "Familybook cannot reach the existing Immich. Check IMMICH_URL and whether it accepts connections from Docker." >&2; exit 1; }
+        else
+            wait_for_familybook immich
         fi
         wait_for_familybook
         echo "Familybook: http://localhost:2284"
