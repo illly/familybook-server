@@ -1,6 +1,6 @@
 services:
   familybook:
-    image: ${FAMILYBOOK_IMAGE:-ghcr.io/illly/familybook-install-server@sha256:87197c9cc6d42ba77e7e3bc9aa906298dffbe2df19a489fb2e309647b2a3a578}
+    image: ${FAMILYBOOK_IMAGE:-ghcr.io/illly/familybook-install-server@sha256:f59d14660f1a02b7061d22c9d5a5939ae1e8cff6ead069b07347a8eed8555f1d}
     ports:
       - "${FAMILYBOOK_BIND:-127.0.0.1}:2284:2284"
     environment:
